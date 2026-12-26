@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>돈 아끼는 DIY 연구소</title>
+<style>
+  :root {
+    --ground: #F4F6F9;
+    --card: #FFFFFF;
+    --fill: #EDF0F4;
+    --text: #111214;
+    --quiet: #5C6370;
+    --faint: #98A0AC;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --brand: #FACC15;
+    /* Distinct Bold Category Accent Colors */
+    --car: #2563EB;
+    --car-dark: #1D4ED8;
+    --car-bg: #EFF6FF;
+    --tool: #D97706;
+    --tool-dark: #B45309;
+    --tool-bg: #FFFBEB;
+    --moto: #7C3AED;
+    --moto-dark: #6D28D9;
+    --moto-bg: #F5F3FF;
+    /* Platform dots */
+    --cp: #DC2626;
+    --nv: #16A34A;
+    --al: #EA580C;
+    --tm: #CA8A04;
+    --radius: 20px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0E1014;
+      --card: #181B22;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F5F7;
+      --quiet: #B0B7C3;
+      --faint: #78808F;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --car-bg: rgba(37, 99, 235, .24);
+      --tool-bg: rgba(217, 119, 6, .24);
+      --moto-bg: rgba(124, 58, 237, .24);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(42px + env(safe-area-inset-bottom));
+  }
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--card);
+    padding: 10px 16px;
+    border-bottom: 1px solid rgb(127 127 127 / .12);
+  }
+  .topnav-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .logo {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .ntab {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+  }
+  .ntab:active { transform: scale(.96); }
+  .ntab.active { background: var(--key); color: var(--on-key); }
+  .ntab[data-main="자동차용품"].active { background: var(--car); color: #FFFFFF; }
+  .ntab[data-main="공구몰"].active { background: var(--tool); color: #FFFFFF; }
+  .ntab[data-main="오토바이용품"].active { background: var(--moto); color: #FFFFFF; }
+  .wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 16px 16px 0;
+  }
+  .hero {
+    background: #14181F;
+    color: #FFFFFF;
+    border-radius: 24px;
+    padding: 24px 22px 20px;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+  .hero p {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+    color: rgb(255 255 255 / .78);
+    line-height: 1.5;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+  }
+  .hbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 15px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    background: rgb(255 255 255 / .14);
+    color: #FFFFFF;
+  }
+  .hbtn.main { background: var(--brand); color: #111214; }
+  /* High-Impact Color-Coded Hub Cards */
+  .hub-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (min-width: 560px) {
+    .hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  }
+  .hub-card {
+    appearance: none;
+    border: none;
+    text-align: left;
+    color: #FFFFFF;
+    border-radius: 22px;
+    padding: 18px 18px 16px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 130ms ease-out, box-shadow 130ms ease-out;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hub-card:active { transform: scale(.97); }
+  .hub-card.car { background: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%); }
+  .hub-card.tool { background: linear-gradient(135deg, #F59E0B 0%, #B45309 100%); }
+  .hub-card.moto { background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%); }
+  .hub-card.selected {
+    box-shadow: 0 0 0 3px #111214;
+  }
+  @media (prefers-color-scheme: dark) {
+    .hub-card.selected { box-shadow: 0 0 0 3px #FFFFFF; }
+  }
+  .hub-kicker {
+    font-size: 11.5px;
+    font-weight: 800;
+    background: rgb(255 255 255 / .22);
+    align-self: flex-start;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
+  }
+  .hub-title {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-top: 2px;
+  }
+  .hub-desc {
+    font-size: 12.5px;
+    color: rgb(255 255 255 / .88);
+    line-height: 1.4;
+  }
+  .hub-cnt {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+  .search-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    appearance: none;
+    border: none;
+    outline: none;
+    background: var(--card);
+    color: var(--text);
+    height: 46px;
+    border-radius: 14px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-family: inherit;
+  }
+  .search-input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .sort-select {
+    appearance: none;
+    border: none;
+    outline: none;
+    background: var(--card);
+    color: var(--text);
+    height: 46px;
+    border-radius: 14px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    flex-shrink: 0;
+  }
+  .strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .strip::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .chip.active { background: var(--key); color: var(--on-key); }
+  /* Distinct Colored Section Banners */
+  .sec-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 24px 0 12px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    color: #FFFFFF;
+  }
+  .sec-banner.car { background: var(--car); }
+  .sec-banner.tool { background: var(--tool); }
+  .sec-banner.moto { background: var(--moto); }
+  .sec-banner.fav { background: #E11D48; }
+  .sec-banner h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .sec-banner span {
+    font-size: 13px;
+    font-weight: 800;
+    background: rgb(255 255 255 / .22);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 600px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .pcard {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 15px 15px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+    border-top: 4px solid transparent;
+  }
+  .pcard.car { border-top-color: var(--car); }
+  .pcard.tool { border-top-color: var(--tool); }
+  .pcard.moto { border-top-color: var(--moto); }
+  .ptop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pbadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--fill);
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
+  .dot.쿠팡 { background: var(--cp); }
+  .dot.네이버 { background: var(--nv); }
+  .dot.알리 { background: var(--al); }
+  .dot.테무 { background: var(--tm); }
+  .ctag {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+  .ctag.car { background: var(--car-bg); color: var(--car-dark); }
+  .ctag.tool { background: var(--tool-bg); color: var(--tool-dark); }
+  .ctag.moto { background: var(--moto-bg); color: var(--moto-dark); }
+  @media (prefers-color-scheme: dark) {
+    .ctag.car { color: #93C5FD; }
+    .ctag.tool { color: #FCD34D; }
+    .ctag.moto { color: #C4B5FD; }
+  }
+  .fav-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--faint);
+    font-size: 19px;
+    line-height: 1;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -10px -10px 0;
+    cursor: pointer;
+  }
+  .fav-btn.on { color: #EF4444; }
+  .ptitle {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--text);
+  }
+  .pbottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pprice { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .pprice.empty { font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+  .pgo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 12px;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .pgo.car { background: var(--car); }
+  .pgo.tool { background: var(--tool); }
+  .pgo.moto { background: var(--moto); }
+  .empty-state {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 14px;
+    line-height: 1.55;
+    grid-column: 1 / -1;
+  }
+  .footer {
+    margin-top: 26px;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 11.5px;
+    color: var(--quiet);
+    line-height: 1.55;
+  }
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a class="logo" href="#" onclick="setMain('홈');return false;">돈 아끼는 DIY 연구소</a>
+    <div class="nav-tabs" id="navTabs"></div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>주제별 색깔로 한눈에!<br>자동차용품 · 공구몰 · 오토바이용품</h1>
+    <p>파랑은 자동차용품, 주황은 공구몰, 보라는 오토바이용품이에요. 원하는 섹션을 바로 눌러 보세요.</p>
+    <div class="hero-actions">
+      <a class="hbtn main" href="https://www.youtube.com/channel/UCcHKFbiOWFAB6nhc9huH34g">유튜브 구독</a>
+      <a class="hbtn" href="https://www.tiktok.com/@diy_lab_kr">틱톡 팔로우</a>
+      <a class="hbtn" href="https://litt.ly/diylabkr">리틀리 원본</a>
+    </div>
+  </header>
+
+  <div class="hub-grid">
+    <button class="hub-card car" id="hubCar" onclick="setMain('자동차용품')">
+      <div class="hub-kicker">CAR</div>
+      <div class="hub-title">자동차용품</div>
+      <div class="hub-desc">한파·성에 · 배터리 · 와이퍼 · 수납</div>
+      <div class="hub-cnt">66개 상품 보기 →</div>
+    </button>
+    <button class="hub-card tool" id="hubTool" onclick="setMain('공구몰')">
+      <div class="hub-kicker">TOOL</div>
+      <div class="hub-title">공구몰</div>
+      <div class="hub-desc">배터리 측정기 · 작업등 · 정비 공구</div>
+      <div class="hub-cnt">7개 상품 보기 →</div>
+    </button>
+    <button class="hub-card moto" id="hubMoto" onclick="setMain('오토바이용품')">
+      <div class="hub-kicker">MOTO</div>
+      <div class="hub-title">오토바이용품</div>
+      <div class="hub-desc">방한·라이딩 · 거치대 · 바이크 정비</div>
+      <div class="hub-cnt">25개 상품 보기 →</div>
+    </button>
+  </div>
+
+  <div class="search-bar">
+    <input id="q" class="search-input" type="search" placeholder="상품명 검색 (예: 성에, 작업등, 와이퍼, 오토바이...)" autocomplete="off">
+    <select id="sort" class="sort-select" aria-label="정렬">
+      <option value="default">기본순</option>
+      <option value="low">낮은가격</option>
+      <option value="high">높은가격</option>
+    </select>
+  </div>
+  <div class="strip" id="subStrip"></div>
+  <div class="strip" id="platStrip" style="margin-top:6px;"></div>
+
+  <div id="sections"></div>
+
+  <footer class="footer">
+    제휴 안내: 쿠팡 파트너스 · 네이버 쇼핑 커넥트 · 알리익스프레스 · 테무 어필리에이트 활동의 일환으로, 링크를 통한 구매 시 일정액의 수수료를 제공받을 수 있습니다. 가격은 등록 시점 기준이며 실제 판매가는 변동될 수 있습니다.
+  </footer>
+</div>
+
+<script>
+const ITEMS = [{"id": "p0", "title": "2in1 비상 탈출 망치 (유리 파쇄·안전벨트 커터)", "url": "https://temu.to/k/ghti3goxcii", "platform": "테무", "main": "자동차용품", "sub": "와이퍼·유리·세차", "price": "1,665원", "priceVal": 1665, "isGroup": false}, {"id": "p1", "title": "4개입 28인치 6mm 범용 무테 와이퍼 리필", "url": "https://temu.to/k/gn50ko41wxa", "platform": "테무", "main": "자동차용품", "sub": "와이퍼·유리·세차", "price": "2,147원", "priceVal": 2147, "isGroup": false}, {"id": "p2", "title": "차량용 타공 열선 핸들커버 (K-스토어)", "url": "https://temu.to/k/g97nz19bm5c", "platform": "테무", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "4,163원", "priceVal": 4163, "isGroup": false}, {"id": "p3", "title": "실리콘 방수 윤활 그리스 50g (고무패킹·도어 결빙 방지)", "url": "https://s.click.aliexpress.com/e/_c3gadepM", "platform": "알리", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "1,858원", "priceVal": 1858, "isGroup": false}, {"id": "p4", "title": "Mini ELM327 블루투스 OBD2 스캐너", "url": "https://s.click.aliexpress.com/e/_c2z3gqYi", "platform": "알리", "main": "자동차용품", "sub": "기타 차량용품", "price": "3,460원", "priceVal": 3460, "isGroup": false}, {"id": "p5", "title": "와이퍼 복원 커터 (재사용 와이퍼 재생 툴)", "url": "https://s.click.aliexpress.com/e/_c34EzgOm", "platform": "알리", "main": "자동차용품", "sub": "와이퍼·유리·세차", "price": "1,512원", "priceVal": 1512, "isGroup": false}, {"id": "p6", "title": "바라클라바 남성 방한 마스크", "url": "https://naver.me/5ajR7sQE", "platform": "네이버", "main": "오토바이용품", "sub": "방한용품", "price": "16,690원", "priceVal": 16690, "isGroup": false}, {"id": "p7", "title": "오토바이 방한 마스크 바람막이", "url": "https://naver.me/GCJoPgcZ", "platform": "네이버", "main": "오토바이용품", "sub": "라이딩·바이크", "price": "8,580원", "priceVal": 8580, "isGroup": false}, {"id": "p8", "title": "3D 바라클라바 겨울 방한 풀페이스 마스크", "url": "https://naver.me/G4dfOdkW", "platform": "네이버", "main": "오토바이용품", "sub": "방한용품", "price": "17,500원", "priceVal": 17500, "isGroup": false}, {"id": "p9", "title": "스포츠 겨울 방한 페이스 마스크", "url": "https://naver.me/Fjm0fm1u", "platform": "네이버", "main": "오토바이용품", "sub": "방한용품", "price": "8,920원", "priceVal": 8920, "isGroup": false}, {"id": "p10", "title": "얼굴 전체 방한 마스크 워머", "url": "https://naver.me/5AuBOu6A", "platform": "네이버", "main": "오토바이용품", "sub": "방한용품", "price": "2,000원", "priceVal": 2000, "isGroup": false}, {"id": "p11", "title": "벤딕트 와이퍼 실리콘 하이브리드 발수코팅 더 비전", "url": "https://naver.me/FmGoN8LL", "platform": "네이버", "main": "자동차용품", "sub": "와이퍼·유리·세차", "price": "14,900원", "priceVal": 14900, "isGroup": false}, {"id": "p12", "title": "킴블레이드 KB9P 레드 실리콘 사각날 와이퍼", "url": "https://naver.me/GprE7X5C", "platform": "네이버", "main": "자동차용품", "sub": "와이퍼·유리·세차", "price": "29,500원", "priceVal": 29500, "isGroup": false}, {"id": "p13", "title": "발수 차량용 워셔액 에탄올 사계절 겨울용", "url": "https://naver.me/xtN6EXjZ", "platform": "네이버", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "17,240원", "priceVal": 17240, "isGroup": false}, {"id": "p14", "title": "자동차 워셔액 겨울용 그린워셔액 1.8L", "url": "https://naver.me/GsBrJqJp", "platform": "네이버", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "5,160원", "priceVal": 5160, "isGroup": false}, {"id": "p15", "title": "휴대용 폴딩 눈삽 스노우 포켓 컴팩트", "url": "https://naver.me/5LQJNUGR", "platform": "네이버", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "45,100원", "priceVal": 45100, "isGroup": false}, {"id": "p16", "title": "벤딕트 핸들커버 열선 논슬립 타공 원형", "url": "https://naver.me/xjYSKk1c", "platform": "네이버", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "19,900원", "priceVal": 19900, "isGroup": false}, {"id": "p17", "title": "몽크로스 송치 겨울 열선 핸들커버", "url": "https://naver.me/Fdq5z3wH", "platform": "네이버", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "16,900원", "priceVal": 16900, "isGroup": false}, {"id": "p18", "title": "열선 타공 차량용 핸들커버 그레이", "url": "https://naver.me/FvTp5Ykb", "platform": "네이버", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "25,200원", "priceVal": 25200, "isGroup": false}, {"id": "p19", "title": "차량 사이드미러 커버 김서림·성에 방지대 33x35cm", "url": "https://naver.me/GYDIoddP", "platform": "네이버", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "15,500원", "priceVal": 15500, "isGroup": false}, {"id": "p20", "title": "사이드미러 성에방지 겨울 차덮개", "url": "https://naver.me/GNJ1t4K7", "platform": "네이버", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "5,220원", "priceVal": 5220, "isGroup": false}, {"id": "p21", "title": "아사히 4201 디지털 멀티테스터", "url": "https://naver.me/xWIfeOxP", "platform": "네이버", "main": "공구몰", "sub": "공구·측정·작업등", "price": "22,900원", "priceVal": 22900, "isGroup": false}, {"id": "p22", "title": "12V 배터리 테스터 2차전지 측정기", "url": "https://naver.me/GntB2eoJ", "platform": "네이버", "main": "공구몰", "sub": "공구·측정·작업등", "price": "39,700원", "priceVal": 39700, "isGroup": false}, {"id": "p23", "title": "아이소라 OBD2 자동차 스캐너 고장 진단기", "url": "https://naver.me/xeFdlYSE", "platform": "네이버", "main": "자동차용품", "sub": "기타 차량용품", "price": "33,800원", "priceVal": 33800, "isGroup": false}, {"id": "p24", "title": "자동차진단기 OBD2 스캐너 고장코드 판독기", "url": "https://naver.me/Gzdytf36", "platform": "네이버", "main": "자동차용품", "sub": "기타 차량용품", "price": "45,200원", "priceVal": 45200, "isGroup": false}, {"id": "p25", "title": "프리미엄 더순정 와이퍼 실리콘 발수코팅 하이브리드형 2P SET", "url": "https://link.coupang.com/a/jMz23yYSUC", "platform": "쿠팡", "main": "자동차용품", "sub": "와이퍼·유리·세차", "price": "7,200원", "priceVal": 7200, "isGroup": false}, {"id": "p26", "title": "다보니 실리콘 발수코팅 하이브리드 와이퍼 2개세트", "url": "https://link.coupang.com/a/jMz76jahEq", "platform": "쿠팡", "main": "자동차용품", "sub": "와이퍼·유리·세차", "price": "14,900원", "priceVal": 14900, "isGroup": false}, {"id": "p27", "title": "유니켐 에탄올 발수코팅 워셔액 1.8L 8개입", "url": "https://link.coupang.com/a/jMAaNpAFQy", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "19,000원", "priceVal": 19000, "isGroup": false}, {"id": "p28", "title": "소낙스 더 뷰 에탄올 워셔액 2L 2개", "url": "https://link.coupang.com/a/jMAfCW25am", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "9,980원", "priceVal": 9980, "isGroup": false}, {"id": "p29", "title": "VIX Group 자동차용 제설 눈삽 제설삽 3in1 세트", "url": "https://link.coupang.com/a/jMAmZfTIqq", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "26,000원", "priceVal": 26000, "isGroup": false}, {"id": "p30", "title": "튼튼한 가벼운 백패킹 접이식 눈삽 초경량 캠핑용 삽", "url": "https://link.coupang.com/a/jMAi1bhGYS", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "23,900원", "priceVal": 23900, "isGroup": false}, {"id": "p31", "title": "비바어스 초극세사 논슬립 자동차 겨울 핸들커버, 모던블랙", "url": "https://link.coupang.com/a/jMAwYEhBxA", "platform": "쿠팡", "main": "자동차용품", "sub": "청소·수납·편의", "price": "14,700원", "priceVal": 14700, "isGroup": false}, {"id": "p32", "title": "귀여운 러블리냥 초극세사 겨울 보온 핸들커버", "url": "https://link.coupang.com/a/jMAAtodkK4", "platform": "쿠팡", "main": "자동차용품", "sub": "기타 차량용품", "price": "9,600원", "priceVal": 9600, "isGroup": false}, {"id": "p33", "title": "FIXX 열선 내장 핸들커버 고급형 타공", "url": "https://link.coupang.com/a/jMACWh2RNI", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "51,500원", "priceVal": 51500, "isGroup": false}, {"id": "p34", "title": "스위스윙거 차량용 사이드 미러 성에 방지 커버 2p 세트", "url": "https://link.coupang.com/a/jMAFEUUwDY", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "7,150원", "priceVal": 7150, "isGroup": false}, {"id": "p35", "title": "HARUROA 자동차 사이드미러 성에방지 방수 덮개 2개 세트", "url": "https://link.coupang.com/a/jMAKjhze7E", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "8,100원", "priceVal": 8100, "isGroup": false}, {"id": "p36", "title": "ZOYI 디지털 멀티테스터기 ZT102", "url": "https://link.coupang.com/a/jMAM2V026m", "platform": "쿠팡", "main": "공구몰", "sub": "공구·측정·작업등", "price": "22,770원", "priceVal": 22770, "isGroup": false}, {"id": "p37", "title": "옵시디언 다기능 컬러 LCD 차량용 배터리 측정기 테스터기", "url": "https://link.coupang.com/a/jMAQ6XxLlQ", "platform": "쿠팡", "main": "공구몰", "sub": "공구·측정·작업등", "price": "59,900원", "priceVal": 59900, "isGroup": false}, {"id": "p38", "title": "DA200 AI OBD2 자동차 진단기 블루투스5.4", "url": "https://link.coupang.com/a/jMAT0uRQ0y", "platform": "쿠팡", "main": "자동차용품", "sub": "기타 차량용품", "price": "60,000원", "priceVal": 60000, "isGroup": false}, {"id": "p39", "title": "태양광 차량 성에제거기 모음", "url": "https://link.coupang.com/a/jMCbBp1pNQ", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "", "priceVal": 0, "isGroup": true}, {"id": "p40", "title": "독일 자동차 성에제거제·제설기 모음", "url": "https://link.coupang.com/a/jMCkjQToQe", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "", "priceVal": 0, "isGroup": true}, {"id": "p41", "title": "차량 성에제거기·제설기 모음", "url": "https://link.coupang.com/a/jMCqpa2I1Y", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "", "priceVal": 0, "isGroup": true}, {"id": "p42", "title": "발키리 자동차 우레탄 TPE 1회용 스노우체인 10개 세트", "url": "https://naver.me/5dhgvMCt", "platform": "네이버", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "23,000원", "priceVal": 23000, "isGroup": false}, {"id": "p43", "title": "성에 제거 스프레이 모음 (겨울 앞유리 결빙 대비)", "url": "https://link.coupang.com/a/jLgPomUbDM", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "", "priceVal": 0, "isGroup": true}, {"id": "p44", "title": "듀오네스트 차량용 틈새 수납함 가죽형 컵홀더", "url": "https://link.coupang.com/a/jLiw5ySmAe", "platform": "쿠팡", "main": "자동차용품", "sub": "청소·수납·편의", "price": "11,800원", "priceVal": 11800, "isGroup": false}, {"id": "p45", "title": "카플 스마트 유무선 타이어 공기압 주입기 7500mAh", "url": "https://link.coupang.com/a/jLiIGPBdtJ", "platform": "쿠팡", "main": "자동차용품", "sub": "청소·수납·편의", "price": "48,500원", "priceVal": 48500, "isGroup": false}, {"id": "p46", "title": "디오디프 두꺼운 차량용 앞유리 성에방지커버", "url": "https://link.coupang.com/a/jLiMZ5EkDs", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "13,900원", "priceVal": 13900, "isGroup": false}, {"id": "p47", "title": "더클래스 안티포그 김서림 방지제 120ml 2개", "url": "https://link.coupang.com/a/jLiRsxOCXc", "platform": "쿠팡", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "19,000원", "priceVal": 19000, "isGroup": false}, {"id": "p48", "title": "풀라로스 긴급시동 점프스타터 14800mAh 세트", "url": "https://link.coupang.com/a/jLiVVeEUmW", "platform": "쿠팡", "main": "자동차용품", "sub": "배터리·시동·충전", "price": "58,990원", "priceVal": 58990, "isGroup": false}, {"id": "p49", "title": "몬스터파워 C타입 LED 작업등", "url": "https://naver.me/Fx2ouyJb", "platform": "네이버", "main": "공구몰", "sub": "공구·측정·작업등", "price": "11,500원", "priceVal": 11500, "isGroup": false}, {"id": "p50", "title": "더클래스 퍼펙트 유리 발수 코팅 4종 패키지", "url": "https://naver.me/xYNfWdg0", "platform": "네이버", "main": "자동차용품", "sub": "와이퍼·유리·세차", "price": "29,900원", "priceVal": 29900, "isGroup": false}, {"id": "p51", "title": "멀티 자동차 컵 홀더 확장 거치대", "url": "https://naver.me/FmGujQk4", "platform": "네이버", "main": "자동차용품", "sub": "배터리·시동·충전", "price": "24,940원", "priceVal": 24940, "isGroup": false}, {"id": "p52", "title": "u형 엣지 가드 자동차 고무 문콕방지 도어가드", "url": "https://naver.me/Gi0Vlv3P", "platform": "네이버", "main": "자동차용품", "sub": "청소·수납·편의", "price": "9,220원", "priceVal": 9220, "isGroup": false}, {"id": "p53", "title": "대시보드 차량용 논슬립 패드 미끄럼 방지 매트", "url": "https://naver.me/x2YrUlZT", "platform": "네이버", "main": "자동차용품", "sub": "청소·수납·편의", "price": "11,090원", "priceVal": 11090, "isGroup": false}, {"id": "p54", "title": "디안트 차량용 청소기 BLDC 무선 핸디 에어건", "url": "https://naver.me/51uWqPAZ", "platform": "네이버", "main": "자동차용품", "sub": "청소·수납·편의", "price": "34,900원", "priceVal": 34900, "isGroup": false}, {"id": "p55", "title": "CENRR 998000PA 차량용 무선 핸디 청소기", "url": "https://s.click.aliexpress.com/e/_c4Ufjdi2", "platform": "알리", "main": "자동차용품", "sub": "청소·수납·편의", "price": "27,750원", "priceVal": 27750, "isGroup": false}, {"id": "p56", "title": "HTMCK 자석 앞유리 성에·눈 방지 커버", "url": "https://s.click.aliexpress.com/e/_c3CLaf5Y", "platform": "알리", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "6,970원", "priceVal": 6970, "isGroup": false}, {"id": "p57", "title": "BASEUS 무선 차량용 에어펌프 4000mAh", "url": "https://s.click.aliexpress.com/e/_c3UNmXbc", "platform": "알리", "main": "자동차용품", "sub": "청소·수납·편의", "price": "34,551원", "priceVal": 34551, "isGroup": false}, {"id": "p58", "title": "UGREEN 맥세이프 자석 송풍구 휴대폰 거치대", "url": "https://s.click.aliexpress.com/e/_c4Vv2rZo", "platform": "알리", "main": "자동차용품", "sub": "청소·수납·편의", "price": "10,671원", "priceVal": 10671, "isGroup": false}, {"id": "p59", "title": "Soft99 유리 발수 코팅 세트 G73+G19", "url": "https://s.click.aliexpress.com/e/_c3Bq0WDG", "platform": "알리", "main": "자동차용품", "sub": "와이퍼·유리·세차", "price": "24,950원", "priceVal": 24950, "isGroup": false}, {"id": "p60", "title": "7in1 차량용 고속 멀티 충전기", "url": "https://temu.to/k/g74avudhdka", "platform": "테무", "main": "자동차용품", "sub": "배터리·시동·충전", "price": "8,265원", "priceVal": 8265, "isGroup": false}, {"id": "p61", "title": "차량용 트렁크 접이식 펠트 수납함", "url": "https://temu.to/k/g5f43ws2x2k", "platform": "테무", "main": "자동차용품", "sub": "청소·수납·편의", "price": "5,371원", "priceVal": 5371, "isGroup": false}, {"id": "p62", "title": "극세사 차량용 세차 타월 4개 세트", "url": "https://temu.to/k/ghkdnzp2s3i", "platform": "테무", "main": "자동차용품", "sub": "와이퍼·유리·세차", "price": "3,211원", "priceVal": 3211, "isGroup": false}, {"id": "p63", "title": "2in1 차량용 아이스 스크레이퍼 + 눈 브러시, 긴 손잡이", "url": "https://temu.to/k/gw3fsi12o88", "platform": "테무", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "2,211원", "priceVal": 2211, "isGroup": false}, {"id": "p64", "title": "매직 차량 실내 먼지 제거 클리닝 젤", "url": "https://temu.to/k/gqpbhspyth6", "platform": "테무", "main": "자동차용품", "sub": "청소·수납·편의", "price": "1,619원", "priceVal": 1619, "isGroup": false}, {"id": "p65", "title": "투명 PVC 도어 엣지 보호 스트립", "url": "https://s.click.aliexpress.com/e/_c2zqViuK", "platform": "알리", "main": "자동차용품", "sub": "기타 차량용품", "price": "3,650원", "priceVal": 3650, "isGroup": false}, {"id": "p66", "title": "SEAMETAL 시트 확장 다리 지지대", "url": "https://s.click.aliexpress.com/e/_c31lTRmi", "platform": "알리", "main": "자동차용품", "sub": "청소·수납·편의", "price": "7,250원", "priceVal": 7250, "isGroup": false}, {"id": "p67", "title": "휴대용 12V 전동 시트 히터", "url": "https://s.click.aliexpress.com/e/_c3bHGPQK", "platform": "알리", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "10,900원", "priceVal": 10900, "isGroup": false}, {"id": "p68", "title": "텔레스코픽 창문 청소 브러시 세트", "url": "https://s.click.aliexpress.com/e/_c4K97gJ0", "platform": "알리", "main": "자동차용품", "sub": "와이퍼·유리·세차", "price": "5,150원", "priceVal": 5150, "isGroup": false}, {"id": "p69", "title": "대시보드 미끄럼방지 매트+폰거치대", "url": "https://temu.to/k/gxzgn9uq13h", "platform": "테무", "main": "자동차용품", "sub": "청소·수납·편의", "price": "2,831원", "priceVal": 2831, "isGroup": false}, {"id": "p70", "title": "32개 타이어 눈 사슬 스트랩", "url": "https://temu.to/k/g6bok0mfiea", "platform": "테무", "main": "자동차용품", "sub": "겨울·한파·성에", "price": "9,243원", "priceVal": 9243, "isGroup": false}, {"id": "p71", "title": "차량 컵홀더 확장 어댑터", "url": "https://temu.to/k/gv6wt1lruoo", "platform": "테무", "main": "자동차용품", "sub": "청소·수납·편의", "price": "2,907원", "priceVal": 2907, "isGroup": false}, {"id": "p72", "title": "시트 틈새 수납함 4종 세트", "url": "https://temu.to/k/g7bfjenqkq0", "platform": "테무", "main": "자동차용품", "sub": "청소·수납·편의", "price": "3,770원", "priceVal": 3770, "isGroup": false}, {"id": "p73", "title": "접이식 도어 컵홀더 3개 세트", "url": "https://temu.to/k/g2y2a5hzwv7", "platform": "테무", "main": "자동차용품", "sub": "청소·수납·편의", "price": "7,542원", "priceVal": 7542, "isGroup": false}, {"id": "p74", "title": "차량용 컵홀더 확장 도크", "url": "https://temu.to/k/gjwvspo1q1i", "platform": "테무", "main": "자동차용품", "sub": "청소·수납·편의", "price": "10,474원", "priceVal": 10474, "isGroup": false}, {"id": "p75", "title": "고정밀 타이어 공기압 게이지+주입건", "url": "https://temu.to/k/g7hs05bdjjb", "platform": "테무", "main": "자동차용품", "sub": "청소·수납·편의", "price": "7,505원", "priceVal": 7505, "isGroup": false}, {"id": "p76", "title": "23인치 유연 LED 엔진룸 작업등", "url": "https://temu.to/k/grp6cvahylu", "platform": "테무", "main": "공구몰", "sub": "공구·측정·작업등", "price": "9,556원", "priceVal": 9556, "isGroup": false}, {"id": "p77", "title": "고강도 나사산 익스트랙터 10개 세트", "url": "https://temu.to/k/g4sj7bc7a6n", "platform": "테무", "main": "공구몰", "sub": "공구·측정·작업등", "price": "8,884원", "priceVal": 8884, "isGroup": false}, {"id": "m0", "title": "1쌍 겨울 오토바이 핸들 토시 (두꺼운 방풍·논슬립 핸들커버)", "url": "https://s.click.aliexpress.com/e/_c3LVGXsW", "platform": "알리", "main": "오토바이용품", "sub": "방한용품", "price": "8,500원", "priceVal": 8500, "isGroup": false}, {"id": "m1", "title": "오토바이 방수 퀵락 핸들바 휴대폰 거치대 (4.7~7인치)", "url": "https://s.click.aliexpress.com/e/_c3vWnIFs", "platform": "알리", "main": "오토바이용품", "sub": "장비·액세서리", "price": "11,900원", "priceVal": 11900, "isGroup": false}, {"id": "m2", "title": "오토바이 헬멧 김서림 방지·발수 필름 (나노 코팅 1매)", "url": "https://s.click.aliexpress.com/e/_c3B8vfqw", "platform": "알리", "main": "오토바이용품", "sub": "헬멧·시야", "price": "12,100원", "priceVal": 12100, "isGroup": false}, {"id": "m3", "title": "오토바이 180T 방수 커버 (XL~3XL, 자외선·눈·비 차단)", "url": "https://s.click.aliexpress.com/e/_c38hoYHM", "platform": "알리", "main": "오토바이용품", "sub": "방한용품", "price": "11,675원", "priceVal": 11675, "isGroup": false}, {"id": "m4", "title": "오토바이 체인 청소 브러시 키트 (휴대용 세정 브러시 세트)", "url": "https://s.click.aliexpress.com/e/_c3UnqgEI", "platform": "알리", "main": "오토바이용품", "sub": "정비·관리", "price": "9,530원", "priceVal": 9530, "isGroup": false}, {"id": "m5", "title": "Extractme 오토바이 방수 USB·C타입 고속 충전기 (QC3.0 6.4A·전압계 내장)", "url": "https://s.click.aliexpress.com/e/_c30qPT7c", "platform": "알리", "main": "오토바이용품", "sub": "장비·액세서리", "price": "15,050원", "priceVal": 15050, "isGroup": false}, {"id": "m6", "title": "Extractme 120dB 오토바이 디스크 브레이크 알람 잠금장치 (도난방지)", "url": "https://s.click.aliexpress.com/e/_c3LD7Chk", "platform": "알리", "main": "오토바이용품", "sub": "장비·액세서리", "price": "17,000원", "priceVal": 17000, "isGroup": false}, {"id": "m7", "title": "오토바이·차량용 튜브리스 타이어 펑크 수리 키트 (버섯 플러그·공구 세트)", "url": "https://s.click.aliexpress.com/e/_c36H6vMq", "platform": "알리", "main": "오토바이용품", "sub": "정비·관리", "price": "12,300원", "priceVal": 12300, "isGroup": false}, {"id": "m8", "title": "오토바이 방수 사이드 프레임 백 (8L·10L·12L, 1PC/2PC)", "url": "https://s.click.aliexpress.com/e/_c3Y8qQMi", "platform": "알리", "main": "오토바이용품", "sub": "장비·액세서리", "price": "14,047원", "priceVal": 14047, "isGroup": false}, {"id": "m9", "title": "E9 마크 오토바이 LED 보조등 40W 6000K 안개등 (R1250GS·R1200GS·MT07 호환)", "url": "https://s.click.aliexpress.com/e/_c2yliJma", "platform": "알리", "main": "오토바이용품", "sub": "장비·액세서리", "price": "31,400원", "priceVal": 31400, "isGroup": false}, {"id": "m10", "title": "남성용 겨울 라이딩 장갑 (따뜻한 방풍·오토바이 장갑)", "url": "https://temu.to/k/grtdcgusna2", "platform": "테무", "main": "오토바이용품", "sub": "방한용품", "price": "5,605원", "priceVal": 5605, "isGroup": false}, {"id": "m11", "title": "오토바이 헬멧 김서림 방지+방수 필름 세트", "url": "https://temu.to/k/gue1aqzw1o9", "platform": "테무", "main": "오토바이용품", "sub": "헬멧·시야", "price": "3,906원", "priceVal": 3906, "isGroup": false}, {"id": "m12", "title": "헥사곤 그립 오토바이 충격 흡수 시트 쿠션 (장거리 라이딩용)", "url": "https://temu.to/k/glx8u090xzg", "platform": "테무", "main": "오토바이용품", "sub": "장비·액세서리", "price": "11,400원", "priceVal": 11400, "isGroup": false}, {"id": "m13", "title": "범용 오토바이 핸들바 물병·컵 홀더", "url": "https://temu.to/k/g9y7ohp4vqz", "platform": "테무", "main": "오토바이용품", "sub": "장비·액세서리", "price": "3,344원", "priceVal": 3344, "isGroup": false}, {"id": "m14", "title": "오토바이 체인 청소·관리 도구 세트 (브러시+오일 도포기)", "url": "https://temu.to/k/g0cgngccwe5", "platform": "테무", "main": "오토바이용품", "sub": "정비·관리", "price": "1,706원", "priceVal": 1706, "isGroup": false}, {"id": "m15", "title": "다각도 접이식 오토바이 핸들바 후방 거울 (범용)", "url": "https://temu.to/k/gi4rbml8wms", "platform": "테무", "main": "오토바이용품", "sub": "장비·액세서리", "price": "13,011원", "priceVal": 13011, "isGroup": false}, {"id": "m16", "title": "오토바이 헬멧 턱끈 마운트 키트 (액션캠·휴대폰 클립 호환)", "url": "https://temu.to/k/gtyaucyulwq", "platform": "테무", "main": "오토바이용품", "sub": "헬멧·시야", "price": "3,079원", "priceVal": 3079, "isGroup": false}, {"id": "m17", "title": "오토바이 CNC 사이드 스탠드 연장 패드 (킥스탠드 침하 방지)", "url": "https://temu.to/k/gi6gd39mnav", "platform": "테무", "main": "오토바이용품", "sub": "정비·관리", "price": "2,701원", "priceVal": 2701, "isGroup": false}, {"id": "m18", "title": "오토바이 시프트 신발 커버 (기어변속 흠집 방지·미끄럼 방지)", "url": "https://temu.to/k/gcg0v3ptxe7", "platform": "테무", "main": "오토바이용품", "sub": "방한용품", "price": "3,692원", "priceVal": 3692, "isGroup": false}, {"id": "m19", "title": "초대형 1100GSM 마이크로파이버 차량·오토바이 세차 타월", "url": "https://temu.to/k/gya65wmw76o", "platform": "테무", "main": "오토바이용품", "sub": "정비·관리", "price": "2,808원", "priceVal": 2808, "isGroup": false}];
+const NAVS = ['홈', '자동차용품', '공구몰', '오토바이용품', '찜'];
+const PLATS = ['전체', '네이버', '쿠팡', '테무', '알리'];
+const CAR_SUBS = ['전체', '겨울·한파·성에', '배터리·시동·충전', '와이퍼·유리·세차', '청소·수납·편의', '기타 차량용품'];
+const MOTO_SUBS = ['전체', '방한용품', '장비·액세서리', '정비·관리', '헬멧·시야', '라이딩·바이크'];
+
+function catCls(m) {
+  if (m === '공구몰') return 'tool';
+  if (m === '오토바이용품') return 'moto';
+  return 'car';
+}
+
+let curMain = sessionStorage.getItem('diy4_main') || '홈';
+let curSub = sessionStorage.getItem('diy4_sub') || '전체';
+let curPlat = sessionStorage.getItem('diy4_plat') || '전체';
+let curQ = sessionStorage.getItem('diy4_q') || '';
+let curSort = sessionStorage.getItem('diy4_sort') || 'default';
+
+const navTabs = document.getElementById('navTabs');
+const subStrip = document.getElementById('subStrip');
+const platStrip = document.getElementById('platStrip');
+const sectionsEl = document.getElementById('sections');
+const qEl = document.getElementById('q');
+const sortEl = document.getElementById('sort');
+const hubCar = document.getElementById('hubCar');
+const hubTool = document.getElementById('hubTool');
+const hubMoto = document.getElementById('hubMoto');
+
+qEl.value = curQ;
+sortEl.value = curSort;
+
+function isFav(id) { return localStorage.getItem('fav_' + id) === '1'; }
+function toggleFav(id) {
+  if (isFav(id)) localStorage.removeItem('fav_' + id);
+  else localStorage.setItem('fav_' + id, '1');
+  render();
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function setMain(m) {
+  curMain = m;
+  curSub = '전체';
+  sessionStorage.setItem('diy4_main', m);
+  sessionStorage.setItem('diy4_sub', '전체');
+  render();
+}
+function sortList(list) {
+  if (curSort === 'low') return [...list].sort((a, b) => (a.priceVal || 999999999) - (b.priceVal || 999999999));
+  if (curSort === 'high') return [...list].sort((a, b) => (b.priceVal || 0) - (a.priceVal || 0));
+  return list;
+}
+function cardHtml(it) {
+  const cls = catCls(it.main);
+  const fav = isFav(it.id);
+  const priceHtml = it.price
+    ? `<span class="pprice">${esc(it.price)}</span>`
+    : `<span class="pprice empty">${it.isGroup ? '검색 모음' : '상세 페이지 확인'}</span>`;
+  return `<article class="pcard ${cls}">
+    <div>
+      <div class="ptop">
+        <div class="badges">
+          <span class="pbadge"><span class="dot ${esc(it.platform)}"></span>${esc(it.platform)}</span>
+          <span class="ctag ${cls}">${esc(it.sub)}</span>
+        </div>
+        <button class="fav-btn ${fav ? 'on' : ''}" data-id="${it.id}" aria-label="찜하기">${fav ? '♥' : '♡'}</button>
+      </div>
+      <div class="ptitle">${esc(it.title)}</div>
+    </div>
+    <div class="pbottom">
+      ${priceHtml}
+      <a class="pgo ${cls}" href="${esc(it.url)}">보러 가기</a>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const fc = ITEMS.filter(x => isFav(x.id)).length;
+  navTabs.innerHTML = NAVS.map(n => {
+    const label = n === '찜' && fc ? `찜 ${fc}` : n;
+    return `<button class="ntab ${curMain === n ? 'active' : ''}" data-main="${n}">${label}</button>`;
+  }).join('');
+  navTabs.querySelectorAll('.ntab').forEach(b => b.onclick = () => setMain(b.dataset.main));
+
+  hubCar.classList.toggle('selected', curMain === '자동차용품');
+  hubTool.classList.toggle('selected', curMain === '공구몰');
+  hubMoto.classList.toggle('selected', curMain === '오토바이용품');
+
+  if (curMain === '자동차용품') {
+    subStrip.style.display = 'flex';
+    subStrip.innerHTML = CAR_SUBS.map(s => `<button class="chip ${curSub === s ? 'active' : ''}" data-sub="${s}">${s}</button>`).join('');
+    subStrip.querySelectorAll('.chip').forEach(b => b.onclick = () => { curSub = b.dataset.sub; sessionStorage.setItem('diy4_sub', curSub); render(); });
+  } else if (curMain === '오토바이용품') {
+    subStrip.style.display = 'flex';
+    subStrip.innerHTML = MOTO_SUBS.map(s => `<button class="chip ${curSub === s ? 'active' : ''}" data-sub="${s}">${s}</button>`).join('');
+    subStrip.querySelectorAll('.chip').forEach(b => b.onclick = () => { curSub = b.dataset.sub; sessionStorage.setItem('diy4_sub', curSub); render(); });
+  } else {
+    subStrip.style.display = 'none';
+  }
+
+  platStrip.innerHTML = PLATS.map(p => `<button class="chip ${curPlat === p ? 'active' : ''}" data-plat="${p}">${p === '전체' ? '전체 쇼핑몰' : p}</button>`).join('');
+  platStrip.querySelectorAll('.chip').forEach(b => b.onclick = () => { curPlat = b.dataset.plat; sessionStorage.setItem('diy4_plat', curPlat); render(); });
+
+  const kw = curQ.trim().toLowerCase();
+  const base = ITEMS.filter(it => {
+    if (curPlat !== '전체' && it.platform !== curPlat) return false;
+    if (kw && !(it.title.toLowerCase().includes(kw) || it.main.toLowerCase().includes(kw) || it.sub.toLowerCase().includes(kw) || it.platform.toLowerCase().includes(kw))) return false;
+    return true;
+  });
+
+  if (curMain === '홈') {
+    const motos = sortList(base.filter(x => x.main === '오토바이용품'));
+    const tools = sortList(base.filter(x => x.main === '공구몰'));
+    const cars = sortList(base.filter(x => x.main === '자동차용품'));
+    let out = '';
+    if (!kw || cars.length) {
+      out += `<div class="sec-banner car"><h2>자동차용품</h2><span>${cars.length}개</span></div><div class="grid">${cars.length ? cars.map(cardHtml).join('') : '<div class="empty-state">조건에 맞는 자동차용품이 없어요.</div>'}</div>`;
+    }
+    if (!kw || tools.length) {
+      out += `<div class="sec-banner tool"><h2>공구몰</h2><span>${tools.length}개</span></div><div class="grid">${tools.length ? tools.map(cardHtml).join('') : '<div class="empty-state">조건에 맞는 공구가 없어요.</div>'}</div>`;
+    }
+    if (!kw || motos.length) {
+      out += `<div class="sec-banner moto"><h2>오토바이용품</h2><span>${motos.length}개</span></div><div class="grid">${motos.length ? motos.map(cardHtml).join('') : '<div class="empty-state">조건에 맞는 오토바이용품이 없어요.</div>'}</div>`;
+    }
+    sectionsEl.innerHTML = out;
+  } else if (curMain === '찜') {
+    const favs = sortList(base.filter(x => isFav(x.id)));
+    sectionsEl.innerHTML = `<div class="sec-banner fav"><h2>찜한 상품</h2><span>${favs.length}개</span></div><div class="grid">${favs.length ? favs.map(cardHtml).join('') : '<div class="empty-state">마음에 드는 상품에 하트(♡)를 눌러 모아 보세요.</div>'}</div>`;
+  } else {
+    const cls = catCls(curMain);
+    const list = sortList(base.filter(x => x.main === curMain && (curSub === '전체' || x.sub === curSub)));
+    const title = curMain + (curSub !== '전체' ? ' · ' + curSub : '');
+    sectionsEl.innerHTML = `<div class="sec-banner ${cls}"><h2>${esc(title)}</h2><span>${list.length}개</span></div><div class="grid">${list.length ? list.map(cardHtml).join('') : '<div class="empty-state">조건에 맞는 상품이 없어요.</div>'}</div>`;
+  }
+
+  sectionsEl.querySelectorAll('.fav-btn').forEach(b => b.onclick = () => toggleFav(b.dataset.id));
+}
+
+qEl.addEventListener('input', () => { curQ = qEl.value; sessionStorage.setItem('diy4_q', curQ); render(); });
+sortEl.addEventListener('change', () => { curSort = sortEl.value; sessionStorage.setItem('diy4_sort', curSort); render(); });
+
+render();
+</script>
+</body>
+</html>
